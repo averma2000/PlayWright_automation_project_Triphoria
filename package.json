@@ -1,0 +1,19 @@
+{
+  "name": "hotel-qa-assignment",
+  "version": "1.0.0",
+  "description": "QA Assignment - Playwright automation",
+  "scripts": {
+    "test": "playwright test",
+    "allure:report": "allure generate allure-results --clean -o allure-report",
+    "allure:open": "allure open allure-report",
+    "test:allure": "playwright test && npm run allure:report"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.52.0",
+    "@types/node": "^26.1.0",
+    "allure-commandline": "^2.36.0",
+    "allure-playwright": "^3.4.1",
+    "serve": "^14.2.6",
+    "typescript": "^6.0.3"
+  }
+}

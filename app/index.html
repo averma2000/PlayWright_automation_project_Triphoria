@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Playwright Automation Challenge</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: system-ui, sans-serif; background: linear-gradient(135deg, #1a1a2e, #0f3460); min-height: 100vh; color: #e8e8f0; }
+    .header { background: linear-gradient(90deg, #6c3ce0, #4a6cf7); padding: 1.5rem 2rem; text-align: center; }
+    .tabs { display: flex; justify-content: center; background: rgba(0,0,0,0.3); border-bottom: 1px solid rgba(255,255,255,0.1); }
+    .tab { padding: 1rem 2rem; background: none; border: none; color: #aaa; cursor: pointer; border-bottom: 3px solid transparent; }
+    .tab.active { color: #fff; border-bottom-color: #fff; }
+    .content { max-width: 1100px; margin: 0 auto; padding: 2rem; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.25rem; }
+    .card { background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 1.25rem; }
+    .btn { display: block; width: 100%; padding: 0.75rem; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; margin-top: 0.75rem; }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .btn-primary { background: #6c3ce0; color: #fff; }
+    .btn-secondary { background: #3b82f6; color: #fff; }
+    .btn-success { background: #10b981; color: #fff; }
+    .btn-danger { background: #ef4444; color: #fff; }
+    .status { font-size: 0.85rem; opacity: 0.7; margin-top: 0.75rem; }
+    .success-msg { background: rgba(16,185,129,0.2); border: 1px solid #10b981; color: #34d399; padding: 0.75rem; border-radius: 8px; margin-top: 0.75rem; text-align: center; font-weight: 600; }
+    .list-item { display: flex; justify-content: space-between; padding: 0.6rem 0.75rem; background: rgba(255,255,255,0.05); border-radius: 6px; margin-bottom: 0.4rem; }
+    .status-tag { font-size: 0.75rem; padding: 0.15rem 0.5rem; border-radius: 4px; font-weight: 600; }
+    .status-tag.active { background: #10b981; color: #fff; }
+    .status-tag.pending { background: #f59e0b; color: #fff; }
+    .selector-item { display: flex; align-items: center; gap: 0.75rem; padding: 0.6rem; border-radius: 6px; margin-bottom: 0.4rem; cursor: pointer; border: 1px solid transparent; }
+    .selector-item.selected { border-color: #6c3ce0; background: rgba(108,60,224,0.15); }
+    .panel { padding: 1.5rem; border-radius: 8px; margin-top: 1rem; text-align: center; font-weight: 600; }
+    .admin-panel { background: rgba(239,68,68,0.2); border: 1px solid #ef4444; color: #fca5a5; }
+    .standard-panel { background: rgba(59,130,246,0.2); border: 1px solid #3b82f6; color: #93c5fd; }
+    .login-buttons { display: flex; gap: 0.75rem; margin-top: 0.75rem; }
+    .login-buttons .btn { flex: 1; margin-top: 0; }
+    .spinner { text-align: center; padding: 2rem; opacity: 0.7; }
+    .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.6); display: flex; align-items: center; justify-content: center; z-index: 100; }
+    .modal { background: #1e1e3a; border: 1px solid rgba(255,255,255,0.15); border-radius: 12px; padding: 1.5rem; min-width: 320px; }
+    .modal-actions { display: flex; gap: 0.75rem; margin-top: 1rem; }
+    .modal-actions .btn { flex: 1; margin-top: 0; }
+    .result-box { margin-top: 1rem; padding: 0.75rem; background: rgba(16,185,129,0.15); border: 1px solid #10b981; border-radius: 8px; text-align: center; color: #34d399; font-weight: 600; }
+    .hidden { display: none !important; }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+    .selected-label { margin-top: 0.75rem; font-size: 0.9rem; opacity: 0.8; }
+  </style>
+</head>
+<body>
+  <div class="header"><h1>Playwright Automation Challenge</h1></div>
+  <div class="tabs" role="tablist">
+    <button class="tab active" role="tab" data-tab="timing">Timing Challenges</button>
+    <button class="tab" role="tab" data-tab="flaky">Flaky Selectors</button>
+    <button class="tab" role="tab" data-tab="responsive">Responsive</button>
+  </div>
+  <div class="content">
+    <div id="timing" class="tab-panel active">
+      <div class="grid">
+        <div class="card">
+          <button class="btn btn-primary">Start Process</button>
+          <button class="btn btn-success hidden" disabled>Confirm Action</button>
+          <div class="status">Confirmations: 0</div>
+          <div class="success-msg hidden" role="status">Action completed successfully!</div>
+        </div>
+        <div class="card">
+          <div id="list-items" role="list"></div>
+          <button class="btn btn-secondary">Load More Items</button>
+          <div class="status">Total items: 0</div>
+        </div>
+      </div>
+    </div>
+    <div id="flaky" class="tab-panel">
+      <div class="grid">
+        <div class="card">
+          <button class="btn btn-primary">Regenerate All IDs</button>
+          <div id="dynamic-items" role="list" style="margin-top:1rem"></div>
+          <div id="selected-item-label" class="selected-label">No item selected</div>
+        </div>
+        <div class="card">
+          <div id="login-section">
+            <div class="login-buttons">
+              <button class="btn btn-primary" data-login="admin">Admin User</button>
+              <button class="btn btn-secondary" data-login="standard">Standard User</button>
+            </div>
+          </div>
+          <div id="login-loading" class="spinner hidden">Loading dashboard...</div>
+          <div id="dashboard" class="hidden">
+            <div id="admin-panel" class="panel admin-panel hidden" role="region" aria-label="Admin Panel">Admin Panel</div>
+            <div id="standard-panel" class="panel standard-panel hidden" role="region" aria-label="Standard Panel">Standard Panel</div>
+            <button id="logout-btn" class="btn btn-danger">Logout</button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div id="responsive" class="tab-panel">
+      <div class="card">
+        <button class="btn btn-primary">Open Modal</button>
+        <div id="modal-result" class="result-box hidden">Result: confirmed</div>
+      </div>
+    </div>
+  </div>
+  <div id="modal-overlay" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-label="Confirmation Modal">
+    <div class="modal">
+      <h3>Confirm Action</h3>
+      <div class="modal-actions">
+        <button class="btn btn-secondary">Show Details</button>
+        <button class="btn btn-danger">Cancel</button>
+      </div>
+    </div>
+  </div>
+  <div id="nested-modal-overlay" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-label="Details Modal" style="z-index:200">
+    <div class="modal">
+      <h3>Action Details</h3>
+      <div class="modal-actions">
+        <button class="btn btn-success">Confirm</button>
+        <button class="btn btn-danger">Cancel</button>
+      </div>
+    </div>
+  </div>
+  <script>
+    document.querySelectorAll('.tab').forEach(tab => tab.addEventListener('click', () => {
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      tab.classList.add('active');
+      document.getElementById(tab.dataset.tab).classList.add('active');
+    }));
+    let confirmations = 0;
+    const startBtn = document.querySelector('#timing .btn-primary');
+    const confirmBtn = document.querySelector('#timing .btn-success');
+    const delayedSuccess = document.querySelector('#timing .success-msg');
+    const delayedStatus = document.querySelector('#timing .status');
+    startBtn.addEventListener('click', () => {
+      startBtn.disabled = true;
+      confirmBtn.classList.remove('hidden');
+      confirmBtn.disabled = true;
+      delayedSuccess.classList.add('hidden');
+      setTimeout(() => { confirmBtn.disabled = false; }, 2000);
+    });
+    confirmBtn.addEventListener('click', () => {
+      confirmations++;
+      delayedStatus.textContent = `Confirmations: ${confirmations}`;
+      delayedSuccess.classList.remove('hidden');
+      confirmBtn.classList.add('hidden');
+      confirmBtn.disabled = true;
+      startBtn.disabled = false;
+    });
+    let itemCount = 0, loadCount = 0;
+    const loadMoreBtn = document.querySelector('#timing .btn-secondary');
+    const listItems = document.getElementById('list-items');
+    const listTotal = loadMoreBtn.nextElementSibling;
+    loadMoreBtn.addEventListener('click', () => {
+      loadMoreBtn.disabled = true;
+      loadMoreBtn.textContent = 'Loading...';
+      setTimeout(() => {
+        for (let i = 0; i < 5; i++) {
+          itemCount++; loadCount++;
+          const status = loadCount % 2 === 0 ? 'active' : 'pending';
+          const item = document.createElement('div');
+          item.className = 'list-item';
+          item.setAttribute('role', 'listitem');
+          item.innerHTML = `<span>Item ${itemCount}</span><span class="status-tag ${status}">${status}</span>`;
+          listItems.appendChild(item);
+        }
+        listTotal.textContent = `Total items: ${itemCount}`;
+        loadMoreBtn.disabled = false;
+        loadMoreBtn.textContent = 'Load More Items';
+      }, 800);
+    });
+    const itemNames = ['Alpha', 'Beta', 'Gamma', 'Delta'];
+    let selectedItem = null;
+    function renderDynamicItems() {
+      const container = document.getElementById('dynamic-items');
+      container.innerHTML = '';
+      itemNames.forEach(name => {
+        const div = document.createElement('div');
+        div.className = 'selector-item' + (selectedItem === name ? ' selected' : '');
+        div.id = `item-${Math.random().toString(36).slice(2, 10)}`;
+        div.setAttribute('role', 'listitem');
+        div.innerHTML = `<span>${name}</span>`;
+        div.addEventListener('click', () => { selectedItem = name; renderDynamicItems(); });
+        container.appendChild(div);
+      });
+      document.getElementById('selected-item-label').textContent = selectedItem ? `${selectedItem} is selected` : 'No item selected';
+    }
+    document.querySelector('#flaky .btn-primary').addEventListener('click', renderDynamicItems);
+    renderDynamicItems();
+    const loginSection = document.getElementById('login-section');
+    const loginLoading = document.getElementById('login-loading');
+    const dashboard = document.getElementById('dashboard');
+    const adminPanel = document.getElementById('admin-panel');
+    const standardPanel = document.getElementById('standard-panel');
+    document.querySelectorAll('[data-login]').forEach(btn => btn.addEventListener('click', () => {
+      const type = btn.dataset.login;
+      loginSection.classList.add('hidden');
+      loginLoading.classList.remove('hidden');
+      setTimeout(() => {
+        loginLoading.classList.add('hidden');
+        dashboard.classList.remove('hidden');
+        adminPanel.classList.toggle('hidden', type !== 'admin');
+        standardPanel.classList.toggle('hidden', type !== 'standard');
+      }, 1500);
+    }));
+    document.getElementById('logout-btn').addEventListener('click', () => {
+      dashboard.classList.add('hidden');
+      adminPanel.classList.add('hidden');
+      standardPanel.classList.add('hidden');
+      loginSection.classList.remove('hidden');
+    });
+    const modalOverlay = document.getElementById('modal-overlay');
+    const nestedModalOverlay = document.getElementById('nested-modal-overlay');
+    const modalResult = document.getElementById('modal-result');
+    document.querySelector('#responsive .btn-primary').addEventListener('click', () => {
+      modalResult.classList.add('hidden');
+      modalOverlay.classList.remove('hidden');
+    });
+    modalOverlay.querySelector('.btn-danger').addEventListener('click', () => modalOverlay.classList.add('hidden'));
+    modalOverlay.querySelector('.btn-secondary').addEventListener('click', () => nestedModalOverlay.classList.remove('hidden'));
+    nestedModalOverlay.querySelectorAll('.btn-danger')[0].addEventListener('click', () => nestedModalOverlay.classList.add('hidden'));
+    nestedModalOverlay.querySelector('.btn-success').addEventListener('click', () => {
+      nestedModalOverlay.classList.add('hidden');
+      modalOverlay.classList.add('hidden');
+      modalResult.classList.remove('hidden');
+    });
+  </script>
+</body>
+</html>
